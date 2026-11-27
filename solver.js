@@ -93,12 +93,23 @@ export function chargeResidualAtPh(ph, input, titrantVolume) {
 }
 
 export function scanChargeRoot(residual, phMin = PH_MIN, phMax = PH_MAX, step = PH_GRID_STEP) {
+  if (!finiteNumber(phMin) || !finiteNumber(phMax)) throw new Error('pH scan bounds must be finite numbers');
+  if (phMin >= phMax) throw new Error('pH scan bounds must be in increasing order');
+  if (!finiteNumber(step) || step <= 0) throw new Error('pH scan step must be a positive finite number');
+
+  const span = phMax - phMin;
+  const intervalCount = Math.ceil(span / step);
+  if (!Number.isSafeInteger(intervalCount) || intervalCount < 1 || intervalCount > 10000) {
+    throw new Error('pH scan controls produce too many scan steps');
+  }
+
   let lowerPh = phMin;
   let lowerValue = residual(phMin);
   if (!Number.isFinite(lowerValue)) throw new Error('charge-balance residual is not finite at the lower pH bound');
   if (lowerValue === 0) return { lo: phMin, hi: phMin };
 
-  for (let ph = phMin + step; ph <= phMax + step * 0.5; ph += step) {
+  for (let index = 1; index <= intervalCount; index++) {
+    const ph = index === intervalCount ? phMax : phMin + index * step;
     const value = residual(ph);
     if (!Number.isFinite(value)) throw new Error(`charge-balance residual is not finite at pH ${ph}`);
     if (value === 0) return { lo: ph, hi: ph };
@@ -112,12 +123,20 @@ export function scanChargeRoot(residual, phMin = PH_MIN, phMax = PH_MAX, step = 
 }
 
 export function bisectRoot(residual, lo, hi, iterations = 100) {
+  if (!finiteNumber(lo) || !finiteNumber(hi)) throw new Error('bisection endpoints must be finite numbers');
+  if (lo > hi) throw new Error('bisection endpoints must be in increasing order');
+  if (!Number.isInteger(iterations) || iterations < 1 || iterations > 1000) {
+    throw new Error('bisection iterations must be a positive integer no greater than 1000');
+  }
   if (lo === hi) return lo;
   let fLo = residual(lo);
   let fHi = residual(hi);
+  if (!Number.isFinite(fLo) || !Number.isFinite(fHi)) throw new Error('bisection endpoint residuals must be finite numbers');
   if (fLo === 0) return lo;
   if (fHi === 0) return hi;
-  if (fLo * fHi > 0) throw new Error(`bisection interval does not bracket a root: f(${lo})=${fLo}, f(${hi})=${fHi}`);
+  if ((fLo < 0 && fHi < 0) || (fLo > 0 && fHi > 0)) {
+    throw new Error(`bisection interval does not bracket a root: f(${lo})=${fLo}, f(${hi})=${fHi}`);
+  }
 
   let a = lo;
   let b = hi;
@@ -125,6 +144,7 @@ export function bisectRoot(residual, lo, hi, iterations = 100) {
   for (let i = 0; i < iterations; i++) {
     const mid = (a + b) / 2;
     const fm = residual(mid);
+    if (!Number.isFinite(fm)) throw new Error(`bisection residual is not finite at pH ${mid}`);
     if (fm === 0) return mid;
     if ((fa < 0 && fm < 0) || (fa > 0 && fm > 0)) {
       a = mid;

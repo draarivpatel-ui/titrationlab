@@ -28,7 +28,7 @@ npm test
 npm run test:browser
 ```
 
-The unit suite has 50 deterministic `node:test` cases with 101 assertion statements. The browser harness adds 20 browser-level checks, comprising 19 in-page assertions driven over CDP plus one console-and-exception hygiene check. The checks cover strong-acid/strong-base hand-computed excess-acid and excess-base points, the weak-acid initial quadratic, half-equivalence pH against pKa, Henderson-Hasselbalch buffer values and slope, conjugate-base hydrolysis at equivalence, exact charge-balance residuals, indicator transition-window edges and outside-window rejection, input validation, meter rounding, chart-data shape, monotonic chart data, rendered browser readouts, validation recovery, and browser console hygiene.
+The unit suite has 58 deterministic `node:test` cases with 130 assertion statements. The browser harness adds 20 browser-level checks, comprising 19 in-page assertions driven over CDP plus one console-and-exception hygiene check. The checks cover strong-acid/strong-base hand-computed excess-acid and excess-base points, the weak-acid initial quadratic, half-equivalence pH against pKa, Henderson-Hasselbalch buffer values and slope, conjugate-base hydrolysis at equivalence, exact charge-balance residuals, numerical-search validation, indicator transition-window edges and outside-window rejection, input validation, meter rounding, chart-data shape, monotonic chart data, static security and print integrity, local-server malformed-path handling, rendered browser readouts, validation recovery, and browser console hygiene.
 
 ## Chemistry model
 
@@ -101,13 +101,12 @@ index.html              static workbench page
 styles.css              offline interface styling
 app.js                  browser state, canvas chart, readouts, CSV export
 solver.js               dependency-free chemistry and numerical solver
-tests/titration.test.js deterministic node:test suite
+tests/                  deterministic node:test suites
 scripts/serve.mjs       tiny local static server
 scripts/checks.mjs      browser-level CDP assertion pass
 scripts/screenshots.mjs three-image 1440x900 headless-Chrome capture
 scripts/synth_narration.py local OmniVoice sentence synthesis
 scripts/process_narration.py narration tempo scaling and manifest retiming
-scripts/upload_youtube.mjs headless YouTube upload helper
 assets/                 real generated screenshots
 video/                  narration, capture steps, and demo video artifacts
 ```

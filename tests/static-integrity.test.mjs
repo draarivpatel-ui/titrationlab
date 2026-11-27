@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -38,4 +38,35 @@ test('static accessibility and print integrity', () => {
   assert.match(printCss, /max-height:\s*none !important/, 'print keeps scrollable content unclipped');
   assert.match(printCss, /overflow:\s*visible !important/, 'print makes clipped overflow visible');
 
+});
+
+test('package test script runs every checked-in node test module', () => {
+  assert.match(read('package.json'), /"test"\s*:\s*"node --test tests\/"/, 'npm test uses the tests directory rather than a suffix-dependent glob');
+});
+
+test('static page declares a tight offline content security policy', () => {
+  const html = read('index.html');
+  const csp = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] ?? '';
+  assert.notEqual(csp, '', 'CSP meta policy is present');
+  assert.match(csp, /default-src 'self'/, 'default source is self');
+  assert.match(csp, /object-src 'none'/, 'plugins and embedded objects are blocked');
+  assert.match(csp, /base-uri 'none'/, 'base URL rewriting is blocked');
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/, 'CSP does not allow inline script or eval');
+});
+
+test('browser automation scripts never copy or inspect browser credential stores', () => {
+  const scripts = readdirSync(path.join(root, 'scripts'))
+    .filter((name) => /\.(?:mjs|js|cjs|py)$/.test(name));
+  assert.ok(scripts.length > 0, 'scripts directory is present');
+  for (const name of scripts) {
+    const source = read(path.join('scripts', name));
+    for (const forbidden of ['Local State', 'Login Data', 'Cookies-journal', 'Network.getAllCookies']) {
+      assert.equal(source.includes(forbidden), false, `${name} must not reference ${forbidden}`);
+    }
+  }
+});
+
+test('app rendering uses DOM text APIs instead of HTML injection sinks', () => {
+  assert.doesNotMatch(read('app.js'), /\.innerHTML\s*=/, 'app.js never assigns innerHTML');
+  assert.doesNotMatch(read('app.js'), /insertAdjacentHTML|outerHTML|document\.write/, 'app.js never uses another HTML injection sink');
 });

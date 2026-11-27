@@ -184,8 +184,8 @@ test('strong-acid mode has no weak-acid buffer range', () => {
 
 test('grid scan brackets a known pH 7 root', () => {
   const bracket = scanChargeRoot((ph) => ph - 7);
-  assert.ok(bracket.lo < 7, 'lower bracket is below pH 7');
-  assert.ok(bracket.hi > 7, 'upper bracket is above pH 7');
+  assert.ok(bracket.lo <= 7, 'lower bracket is at or below pH 7');
+  assert.ok(bracket.hi >= 7, 'upper bracket is at or above pH 7');
 });
 
 test('grid scan bracket width is one 0.05 pH step', () => {
@@ -205,6 +205,21 @@ test('bisection returns an exact endpoint root immediately', () => {
 
 test('bisection rejects an interval that does not bracket a root', () => {
   assert.throws(() => bisectRoot((ph) => ph - 7, 8, 9), /does not bracket/);
+});
+
+test('bisection rejects numerical inputs that cannot converge honestly', () => {
+  assert.throws(() => bisectRoot((ph) => ph - 7, 8, 6), /increasing order/, 'reversed endpoints rejected');
+  assert.throws(() => bisectRoot((ph) => ph - 7, 8, 9, 0), /positive integer/, 'zero iterations rejected');
+  assert.throws(() => bisectRoot(() => Number.NaN, 0, 1), /finite/, 'NaN endpoint residual rejected');
+  assert.throws(() => bisectRoot(() => 1e-308, 0, 1), /does not bracket/, 'tiny same-sign residuals still rejected');
+});
+
+test('grid scan validates its numeric search controls before iterating', () => {
+  assert.throws(() => scanChargeRoot((ph) => ph - 7, Number.NaN, 10), /finite/, 'NaN lower bound rejected');
+  assert.throws(() => scanChargeRoot((ph) => ph - 7, 10, -2), /increasing order/, 'reversed pH bounds rejected');
+  assert.throws(() => scanChargeRoot((ph) => ph - 7, -2, 16, 0), /positive finite/, 'zero step rejected');
+  assert.throws(() => scanChargeRoot((ph) => ph - 7, -2, 16, -0.05), /positive finite/, 'negative step rejected');
+  assert.throws(() => scanChargeRoot((ph) => ph - 7, -2, 16, 0.001), /too many scan steps/, 'unbounded tiny-step scans rejected');
 });
 
 test('grid scan reports when no root exists in the pH bounds', () => {

@@ -115,13 +115,16 @@ function scientific(value) {
   return value.toExponential(1).replace('e+', 'e');
 }
 
+function makeOption(value, label) {
+  const option = document.createElement('option');
+  option.value = value;
+  option.textContent = label;
+  return option;
+}
+
 function populateControls() {
-  els.preset.innerHTML = Object.entries(PRESETS)
-    .map(([id, preset]) => `<option value="${id}">${preset.label}</option>`)
-    .join('');
-  els.indicator.innerHTML = INDICATORS
-    .map((indicator) => `<option value="${indicator.id}">${indicator.name}</option>`)
-    .join('');
+  els.preset.replaceChildren(...Object.entries(PRESETS).map(([id, preset]) => makeOption(id, preset.label)));
+  els.indicator.replaceChildren(...INDICATORS.map((indicator) => makeOption(indicator.id, indicator.name)));
 }
 
 function applyPreset(id) {
@@ -226,23 +229,31 @@ function renderIndicator(analysis) {
 }
 
 function renderFlags(analysis) {
-  els.flags.innerHTML = '';
-  for (const flag of analysis.flags) {
+  els.flags.replaceChildren(...analysis.flags.map((flag) => {
     const li = document.createElement('li');
     li.textContent = flag;
-    els.flags.append(li);
-  }
+    return li;
+  }));
+}
+
+function meterCell(text, numeric = false) {
+  const td = document.createElement('td');
+  td.textContent = text;
+  if (numeric) td.className = 'number';
+  return td;
 }
 
 function renderMeter(analysis) {
-  els.meterBody.innerHTML = analysis.meter.map((row) => `
-    <tr>
-      <td>${row.label}</td>
-      <td class="number">${fmtVolume(row.volume)}</td>
-      <td class="number">${fmt(row.ph, 5)}</td>
-      <td class="number">${row.meterReading.toFixed(2)}</td>
-    </tr>
-  `).join('');
+  els.meterBody.replaceChildren(...analysis.meter.map((row) => {
+    const tr = document.createElement('tr');
+    tr.append(
+      meterCell(row.label),
+      meterCell(fmtVolume(row.volume), true),
+      meterCell(fmt(row.ph, 5), true),
+      meterCell(row.meterReading.toFixed(2), true),
+    );
+    return tr;
+  }));
 }
 
 function scrubVolume() {

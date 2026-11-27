@@ -22,7 +22,14 @@ const mime = {
 };
 
 const server = createServer((req, res) => {
-  let pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+  } catch {
+    res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('bad request');
+    return;
+  }
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = normalize(join(root, pathname));
   if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
@@ -37,5 +44,5 @@ const server = createServer((req, res) => {
   createReadStream(file).pipe(res);
 });
 server.listen(port, '127.0.0.1', () => {
-  console.log(`TitrationLab serving ${root} at http://127.0.0.1:${port}/`);
+  console.log(`TitrationLab serving ${root} at http://127.0.0.1:${server.address().port}/`);
 });
