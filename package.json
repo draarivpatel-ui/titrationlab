@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/serve.test.mjs tests/static-integrity.test.mjs tests/titration.test.js",
     "test:browser": "node scripts/checks.mjs",
     "serve": "node scripts/serve.mjs",
     "shots": "node scripts/screenshots.mjs"
