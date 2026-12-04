@@ -26,11 +26,28 @@
   </header>
 
   <main>
-    <section class="intro" aria-labelledby="page-title">
-      <div>
+    <section class="intro hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Offline proof in one click</p>
         <h1 id="page-title">TitrationLab</h1>
+        <p class="problem-framing">Students often memorize titration curves without seeing how charge balance, buffering, dilution, and indicator windows cause each shape.</p>
         <p class="section-note">TitrationLab helps chemistry students and educators explore acid-base behavior interactively, because live titration curves reveal dilution, buffering, equivalence, and indicator fit in ways static charts cannot.</p>
+        <div class="hero-actions">
+          <button id="judge-demo-button" class="primary-button hero-demo-button" type="button">Run 30s Judge Demo</button>
+          <span id="judge-demo-status" class="demo-status" aria-live="polite">Demo ready: loads acetic acid and verifies the evidence live.</span>
+        </div>
       </div>
+      <article class="judge-proof surface" id="judge-proof" aria-labelledby="judge-proof-title" hidden>
+        <p class="proof-kicker">Live proof verdict</p>
+        <h2 id="judge-proof-title">Weak acid buffer evidence</h2>
+        <p id="judge-proof-verdict" class="proof-verdict"></p>
+        <dl class="proof-grid">
+          <div><dt>Henderson half pH</dt><dd id="judge-half-hh">pending</dd></div>
+          <div><dt>Exact half pH</dt><dd id="judge-half-exact">pending</dd></div>
+          <div><dt>Equivalence pH</dt><dd id="judge-eq-ph">pending</dd></div>
+          <div><dt>Indicator verdict</dt><dd id="judge-indicator">pending</dd></div>
+        </dl>
+      </article>
     </section>
 
     <section class="workbench" aria-label="Interactive titration workbench">
@@ -109,7 +126,7 @@
 
         <label class="scrubber field">
           <span>Inspect added base <output id="scrub-output">0.00 mL</output></span>
-          <input id="scrub-input" type="range" min="0" max="1000" value="0">
+          <input id="scrub-input" type="range" min="0" max="1000" step="any" value="0">
         </label>
 
         <div class="point-strip" aria-live="polite">

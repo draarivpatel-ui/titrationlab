@@ -3,6 +3,7 @@ import {
   KW,
   analyzeTitration,
   chargeResidualAtPh,
+  hendersonPh,
   solvePh,
 } from './solver.js';
 
@@ -62,6 +63,14 @@ const els = {
   pointsOutput: $('#points-output'),
   reset: $('#reset-button'),
   csv: $('#csv-button'),
+  judgeDemo: $('#judge-demo-button'),
+  judgeDemoStatus: $('#judge-demo-status'),
+  judgeProof: $('#judge-proof'),
+  judgeProofVerdict: $('#judge-proof-verdict'),
+  judgeHalfHh: $('#judge-half-hh'),
+  judgeHalfExact: $('#judge-half-exact'),
+  judgeEqPh: $('#judge-eq-ph'),
+  judgeIndicator: $('#judge-indicator'),
   error: $('#input-error'),
   caption: $('#curve-caption'),
   chart: $('#titration-chart'),
@@ -163,6 +172,48 @@ function readInputs() {
 
 function selectedIndicator() {
   return INDICATORS.find((indicator) => indicator.id === els.indicator.value) ?? INDICATORS[2];
+}
+
+function hideJudgeProof(message = 'Demo ready: loads acetic acid and verifies the evidence live.') {
+  els.judgeProof.hidden = true;
+  els.judgeProofVerdict.classList.remove('is-review');
+  els.judgeDemoStatus.textContent = message;
+}
+
+function runJudgeDemo() {
+  els.preset.value = 'acetic';
+  applyPreset('acetic');
+  update();
+  const { analysis } = state;
+  if (!analysis || analysis.input.acidType !== 'weak') {
+    els.judgeDemoStatus.textContent = 'Demo could not load the weak-acid preset.';
+    return;
+  }
+
+  const halfVolume = analysis.equivalenceVolume / 2;
+  const hendersonHalfPh = hendersonPh(analysis.input, halfVolume) ?? analysis.buffer.pKa;
+  const halfDelta = Math.abs(analysis.halfEquivalencePh - hendersonHalfPh);
+  const halfPass = halfDelta <= 7e-4;
+  const indicatorPass = analysis.indicator.match === 'inside-window';
+  const proofPass = halfPass && indicatorPass;
+
+  state.scrubFraction = halfVolume / analysis.input.maxTitrantVolume;
+  els.scrub.value = String(state.scrubFraction * 1000);
+  renderScrubbedPoint();
+  drawChart();
+
+  els.judgeProof.hidden = false;
+  els.judgeHalfHh.textContent = `${fmt(hendersonHalfPh)} at ${fmtVolume(halfVolume)}`;
+  els.judgeHalfExact.textContent = `${fmt(analysis.halfEquivalencePh)} solved exactly`;
+  els.judgeEqPh.textContent = `${fmt(analysis.equivalencePh)} at ${fmtVolume(analysis.equivalenceVolume)}`;
+  els.judgeIndicator.textContent = indicatorPass
+    ? `${analysis.indicator.name} window contains equivalence`
+    : `${analysis.indicator.name} window misses equivalence`;
+  els.judgeProofVerdict.classList.toggle('is-review', !proofPass);
+  els.judgeProofVerdict.textContent = `${proofPass ? 'PASS' : 'REVIEW'}: half-equivalence agrees with Henderson-Hasselbalch within ${halfDelta.toFixed(4)} pH, and ${analysis.indicator.name} ${indicatorPass ? 'contains' : 'does not contain'} equivalence pH ${fmt(analysis.equivalencePh, 2)}.`;
+  els.judgeDemoStatus.textContent = proofPass
+    ? 'Demo complete: acetic acid proof passed with live solver output.'
+    : 'Demo complete: solver evidence needs review.';
 }
 
 function update() {
@@ -465,6 +516,7 @@ function markManual() {
 
 function wireEvents() {
   els.preset.addEventListener('change', () => {
+    hideJudgeProof('Preset changed: run the judge demo again for fresh proof.');
     applyPreset(els.preset.value);
     update();
   });
@@ -472,6 +524,7 @@ function wireEvents() {
   for (const control of [els.acidConcentration, els.acidVolume, els.baseConcentration, els.maxVolume, els.ka, els.points]) {
     control.addEventListener('input', () => {
       markManual();
+      hideJudgeProof('Inputs changed: run the judge demo again for fresh proof.');
       els.pointsOutput.value = `${els.points.value} points`;
       update();
     });
@@ -480,6 +533,7 @@ function wireEvents() {
   for (const radio of els.acidRadios) {
     radio.addEventListener('change', () => {
       markManual();
+      hideJudgeProof('Acid model changed: run the judge demo again for fresh proof.');
       updateAcidVisibility();
       update();
     });
@@ -487,6 +541,7 @@ function wireEvents() {
 
   els.indicator.addEventListener('change', () => {
     markManual();
+    hideJudgeProof('Indicator changed: run the judge demo again for fresh proof.');
     render();
   });
 
@@ -496,7 +551,10 @@ function wireEvents() {
     drawChart();
   });
 
+  els.judgeDemo.addEventListener('click', runJudgeDemo);
+
   els.reset.addEventListener('click', () => {
+    hideJudgeProof();
     els.preset.value = 'strong';
     state.scrubFraction = 0;
     els.scrub.value = '0';

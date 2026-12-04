@@ -13,6 +13,8 @@ TitrationLab models strong-acid/strong-base and monoprotic weak-acid/strong-base
 
 The canvas chart updates immediately with the curve, equivalence volume, buffer region, indicator transition window and a movable inspection point. Readouts include equivalence volume and pH, initial and final pH, pKa, buffer bounds, hydrogen-ion and hydroxide-ion concentrations and charge-balance residual. A meter-style table separates exact model pH from the two-decimal value a classroom meter would display, and the curve can be downloaded as CSV.
 
+The 1-click "Run 30s Judge Demo" control loads the classic acetic acid buffer preset, solves the live charge-balance model, moves the inspection point to half equivalence and opens an above-the-fold proof card comparing exact Henderson-Hasselbalch half-equivalence pH, solved equivalence pH and the phenolphthalein indicator-window verdict.
+
 ## How we built it
 
 The app uses dependency-free HTML, CSS, JavaScript and Canvas. The chemistry core is a separate ES module shared by the browser and Node tests.
@@ -29,6 +31,7 @@ The interface also needed to state its limits. The finished page includes validi
 
 - The acetic-acid preset reports equivalence at 50.00 mL and pH 8.7219, close to the independent hydrolysis estimate of about 8.72.
 - Phenolphthalein is correctly recommended for that preset because its transition window contains the basic equivalence point.
+- The judge-demo proof card reports PASS only when exact half-equivalence pH agrees with Henderson-Hasselbalch within 0.0007 pH and the solved equivalence point is inside the recommended indicator transition window.
 - The unit suite has 58 deterministic test cases with 130 assertion statements.
 - The browser harness adds 20 browser-level checks, including rendered readouts and console hygiene.
 - The app is offline, dependency-free and exportable without accounts, keys, network access or a build step.
