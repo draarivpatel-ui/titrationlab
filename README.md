@@ -2,6 +2,8 @@
 
 TitrationLab is an offline acid-base titration workbench built as a single static page. It models strong-acid/strong-base and monoprotic weak-acid/strong-base titrations with charge-balance chemistry, a live canvas chart, exact data readouts, a meter-style table, and indicator selection guidance.
 
+[Open the live demo](https://aariv.xyz/titrationlab/) | [Watch the demo video](video/demo.mp4) | [Submission story](DEVPOST_SUBMISSION.md)
+
 This repository was built fresh during the STEM Innovation Challenge work window of November 23-25, 2026. It does not reuse an earlier titration project.
 
 ## Run it
@@ -110,6 +112,10 @@ scripts/process_narration.py narration tempo scaling and manifest retiming
 assets/                 real generated screenshots
 video/                  narration, capture steps, and demo video artifacts
 ```
+
+## Demo video
+
+[Watch the local demo video](video/demo.mp4). The capture steps, narration, manifest, and generated artifacts are in `video/`.
 
 ## Screenshots
 
