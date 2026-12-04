@@ -41,7 +41,7 @@ test('static accessibility and print integrity', () => {
 });
 
 test('package test script runs every checked-in node test module', () => {
-  assert.match(read('package.json'), /"test"\s*:\s*"node --test tests\/serve\.test\.mjs tests\/static-integrity\.test\.mjs tests\/titration\.test\.js"/, 'npm test enumerates every checked-in test file for Node 22 and 24 compatibility');
+  assert.match(read('package.json'), /"test"\s*:\s*"node --test tests\/serve\.test\.mjs tests\/static-integrity\.test\.mjs tests\/social-metadata\.test\.mjs tests\/titration\.test\.js"/, 'npm test enumerates every checked-in test file for Node 22 and 24 compatibility');
 });
 
 test('static page declares a tight offline content security policy', () => {
